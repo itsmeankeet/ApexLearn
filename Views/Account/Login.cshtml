@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Student & Admin Login - ApexLearn";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="glass-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="mx-auto mb-3 logo-icon-glow rounded-3 d-flex align-items-center justify-content-center" style="width:50px; height:50px; background: linear-gradient(135deg, #3B82F6, #10B981);">
+                        <i class="bi bi-person-lock text-white fs-4"></i>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Welcome Back</h3>
+                    <p class="small text-slate-400">Sign in to your ApexLearn student or admin account</p>
+                </div>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger py-2 small mb-3">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Login" method="post" id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" id="loginEmail" class="form-control form-control-custom" placeholder="name@mail.com" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" id="loginPassword" class="form-control form-control-custom" placeholder="••••••••" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100 py-3 fw-bold shadow">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to ApexLearn
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <p class="small text-slate-400 mb-0">
+                        Don't have an account? <a asp-controller="Account" asp-action="Register" class="fw-bold text-primary">Register Here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

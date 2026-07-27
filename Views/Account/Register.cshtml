@@ -1,0 +1,98 @@
+@model ApexLearn.Models.User
+@{
+    ViewData["Title"] = "Student Member Registration - ApexLearn";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="glass-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="mx-auto mb-3 logo-icon-glow rounded-3 d-flex align-items-center justify-content-center" style="width:50px; height:50px; background: linear-gradient(135deg, #10B981, #3B82F6);">
+                        <i class="bi bi-person-plus-fill text-white fs-4"></i>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Create Account</h3>
+                    <p class="small text-slate-400">Register as a student to access digital learning resources</p>
+                </div>
+
+                @if (ViewBag.RegisterError != null)
+                {
+                    <div class="alert alert-danger py-2 small mb-3">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> @ViewBag.RegisterError
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Register" method="post" id="registerForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="FullName" value="@Model?.FullName" class="form-control form-control-custom" placeholder="e.g. Anil Kumar" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="Email" value="@Model?.Email" id="registerEmail" class="form-control form-control-custom" placeholder="student@mail.com" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="Password" id="registerPassword" class="form-control form-control-custom" placeholder="Minimum 6 characters" required oninput="checkPasswordStrength(this.value)" />
+                        <div class="mt-2 d-none" id="strengthMeterBox">
+                            <div class="progress" style="height: 6px; background:#0F172A;">
+                                <div class="progress-bar" id="strengthMeterBar" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                            <span class="small text-muted" id="strengthMeterText" style="font-size:0.75rem;">Password Strength</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent w-100 py-3 fw-bold shadow">
+                        <i class="bi bi-check-circle-fill me-1"></i> Register Student Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <p class="small text-slate-400 mb-0">
+                        Already have an account? <a asp-controller="Account" asp-action="Login" class="fw-bold text-primary">Sign In Here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function checkPasswordStrength(password) {
+            const meterBox = document.getElementById('strengthMeterBox');
+            const meterBar = document.getElementById('strengthMeterBar');
+            const meterText = document.getElementById('strengthMeterText');
+
+            if (!password) {
+                meterBox.classList.add('d-none');
+                return;
+            }
+
+            meterBox.classList.remove('d-none');
+            let score = 0;
+
+            if (password.length >= 6) score += 33;
+            if (/[A-Z]/.test(password) && /[0-9]/.test(password)) score += 33;
+            if (/[^A-Za-z0-9]/.test(password)) score += 34;
+
+            meterBar.style.width = score + '%';
+
+            if (score <= 33) {
+                meterBar.className = 'progress-bar bg-danger';
+                meterText.textContent = 'Password Strength: Weak';
+                meterText.style.color = '#EF4444';
+            } else if (score <= 66) {
+                meterBar.className = 'progress-bar bg-warning';
+                meterText.textContent = 'Password Strength: Medium';
+                meterText.style.color = '#F59E0B';
+            } else {
+                meterBar.className = 'progress-bar bg-success';
+                meterText.textContent = 'Password Strength: Strong & Secure';
+                meterText.style.color = '#10B981';
+            }
+        }
+    </script>
+}

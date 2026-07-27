@@ -1,0 +1,77 @@
+{
+  "Version": 1,
+  "Hash": "SOIy4+KJlSisqfUYWTs93+MmHDlBbgWW14PFtJ6qq5E=",
+  "Source": "ApexLearn",
+  "BasePath": "_content/ApexLearn",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "ApexLearn\\wwwroot",
+      "Source": "ApexLearn",
+      "ContentRoot": "D:\\anil's_project\\ApexLearn\\wwwroot\\",
+      "BasePath": "_content/ApexLearn",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "D:\\anil's_project\\ApexLearn\\wwwroot\\css\\style.css",
+      "SourceId": "ApexLearn",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\anil's_project\\ApexLearn\\wwwroot\\",
+      "BasePath": "_content/ApexLearn",
+      "RelativePath": "css/style.css",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\css\\style.css"
+    },
+    {
+      "Identity": "D:\\anil's_project\\ApexLearn\\wwwroot\\js\\main.js",
+      "SourceId": "ApexLearn",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\anil's_project\\ApexLearn\\wwwroot\\",
+      "BasePath": "_content/ApexLearn",
+      "RelativePath": "js/main.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\main.js"
+    },
+    {
+      "Identity": "D:\\anil's_project\\ApexLearn\\wwwroot\\js\\validation.js",
+      "SourceId": "ApexLearn",
+      "SourceType": "Discovered",
+      "ContentRoot": "D:\\anil's_project\\ApexLearn\\wwwroot\\",
+      "BasePath": "_content/ApexLearn",
+      "RelativePath": "js/validation.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\validation.js"
+    }
+  ]
+}

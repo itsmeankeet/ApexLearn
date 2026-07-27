@@ -1,0 +1,464 @@
+@model ApexLearn.Models.Course
+@{
+    ViewData["Title"] = Model.Title + " - Digital Resource";
+    var discussions = ViewBag.Discussions as List<ApexLearn.Data.Discussion> ?? new List<ApexLearn.Data.Discussion>();
+    var isEnrolled = ViewBag.IsEnrolled ?? false;
+    var userRole = ViewBag.UserRole as string ?? Context.Session.GetString("UserRole") ?? "";
+    var isAdmin = userRole == "Admin";
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Courses" asp-action="Index" class="text-decoration-none">Resources</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Main Content Area -->
+        <div class="col-lg-8">
+            <!-- Header Card with Join Class or Admin Banner -->
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge badge-category fs-6">@Model.Category</span>
+                    @if (isAdmin)
+                    {
+                        <span class="badge bg-danger text-white px-3 py-2 fw-bold rounded-pill">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Administrator Management Mode
+                        </span>
+                    }
+                    else if (isEnrolled)
+                    {
+                        <span class="badge bg-success text-white px-3 py-2 fw-bold rounded-pill">
+                            <i class="bi bi-patch-check-fill me-1"></i> Class Enrolled & Joined
+                        </span>
+                    }
+                    else
+                    {
+                        <form asp-controller="Courses" asp-action="Enroll" method="post" class="m-0">
+                            <input type="hidden" name="courseId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-accent btn-sm rounded-pill px-4 fw-bold shadow">
+                                <i class="bi bi-person-plus-fill me-1"></i> Join Class Now
+                            </button>
+                        </form>
+                    }
+                </div>
+                <h2 class="fw-bold mb-3">@Model.Title</h2>
+                <div class="d-flex flex-wrap gap-4 mb-3 small text-muted">
+                    <span><i class="bi bi-person-fill text-primary me-1"></i> Instructor: <strong>@Model.Instructor</strong></span>
+                    <span><i class="bi bi-clock-fill text-info me-1"></i> Duration: <strong>@Model.DurationMinutes Mins</strong></span>
+                    <span><i class="bi bi-bar-chart-fill text-warning me-1"></i> Level: <strong>@Model.Level</strong></span>
+                </div>
+                <p class="text-muted mb-0">@Model.Description</p>
+            </div>
+
+            <!-- DIVERSE TEACHING RESOURCES TABS -->
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="bi bi-collection-play-fill text-emerald me-2"></i>Class Teaching Assets & Digital Resources</h4>
+                    <a asp-controller="Courses" asp-action="Lab" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-info rounded-pill">
+                        <i class="bi bi-cpu-fill me-1"></i> Launch Virtual Simulator
+                    </a>
+                </div>
+                
+                <ul class="nav nav-pills mb-4 border-bottom border-secondary border-opacity-25 pb-3" id="resourceTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold me-2" id="video-tab" data-bs-toggle="tab" data-bs-target="#videoPane" type="button"><i class="bi bi-play-circle me-1"></i> Video Lecture</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold me-2" id="notes-tab" data-bs-toggle="tab" data-bs-target="#notesPane" type="button"><i class="bi bi-file-earmark-pdf me-1"></i> PDF Lecture Notes</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold me-2" id="code-tab" data-bs-toggle="tab" data-bs-target="#codePane" type="button"><i class="bi bi-code-slash me-1"></i> Downloadable Code Package</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold" id="guide-tab" data-bs-toggle="tab" data-bs-target="#guidePane" type="button"><i class="bi bi-book me-1"></i> Step-by-Step Guide</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="resourceTabsContent">
+                    <!-- Tab 1: Video Lecture -->
+                    <div class="tab-pane fade show active" id="videoPane">
+                        <div class="ratio ratio-16x9 rounded overflow-hidden shadow">
+                            <iframe src="@Model.VideoUrl" title="@Model.Title Video Lecture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Downloadable Lecture Notes & PDFs -->
+                    <div class="tab-pane fade" id="notesPane">
+                        <div class="p-4 mb-3 rounded glass-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1"><i class="bi bi-file-pdf text-danger me-2 fs-5"></i>@Model.Title - Official Lecture Slides (PDF)</h6>
+                                    <p class="small text-muted mb-0">Attached by @Model.Instructor for enrolled students.</p>
+                                </div>
+                                <a href="@Model.PdfUrl" target="_blank" class="btn btn-outline-info btn-sm fw-bold"><i class="bi bi-download me-1"></i> Download PDF Document</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Downloadable Source Code Files -->
+                    <div class="tab-pane fade" id="codePane">
+                        <div class="p-4 mb-3 rounded glass-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1"><i class="bi bi-filetype-cs text-primary me-2 fs-5"></i>Course Source Code Package (.zip)</h6>
+                                    <p class="small text-muted mb-0">Contains C# source files, HTML/CSS templates, and SQL scripts.</p>
+                                </div>
+                                <a href="@Model.CodeUrl" target="_blank" class="btn btn-outline-success btn-sm fw-bold"><i class="bi bi-file-zip me-1"></i> Download Code Package (.zip)</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Step-by-Step Tutorial Guide & Dynamic Objectives -->
+                    <div class="tab-pane fade" id="guidePane">
+                        <div class="p-4 rounded glass-card">
+                            <h6 class="fw-bold text-warning mb-2"><i class="bi bi-check-square me-2"></i>Practical Learning Objectives for @Model.Title:</h6>
+                            <ol class="small mb-0 ps-3">
+                                @if (Model.Category.Contains("Web") || Model.Title.Contains("Web") || Model.Title.Contains("C#"))
+                                {
+                                    <li class="mb-2">Build semantic HTML5 web layouts styled with custom CSS3 and responsive Bootstrap components.</li>
+                                    <li class="mb-2">Implement server-side C# MVC controllers, Razor views, and session-based authentication.</li>
+                                    <li class="mb-2">Perform full SQLite database CRUD operations (SELECT, INSERT, UPDATE, DELETE) via ADO.NET.</li>
+                                    <li>Complete the Web Dev Self-Assessment Quiz below with 80%+ mark to claim your Distinction Certificate.</li>
+                                }
+                                else if (Model.Category.Contains("UI") || Model.Category.Contains("Design") || Model.Title.Contains("Bootstrap"))
+                                {
+                                    <li class="mb-2">Design modern web interfaces using frosted glassmorphism (<code>backdrop-filter</code>) and custom CSS tokens.</li>
+                                    <li class="mb-2">Master Bootstrap 5's 12-column grid layout system and responsive breakpoint utility classes.</li>
+                                    <li class="mb-2">Apply client-side JavaScript form validation for instant user feedback and seamless micro-interactions.</li>
+                                    <li>Complete the UI/UX Self-Assessment Quiz below with 80%+ mark to claim your Distinction Certificate.</li>
+                                }
+                                else if (Model.Category.Contains("Database") || Model.Title.Contains("SQL") || Model.Title.Contains("Database"))
+                                {
+                                    <li class="mb-2">Design normalized relational database schemas (1NF, 2NF, 3NF) to eliminate data redundancy.</li>
+                                    <li class="mb-2">Write complex SQL queries utilizing <code>INNER JOIN</code>, <code>GROUP BY</code>, and parameterized filter clauses.</li>
+                                    <li class="mb-2">Implement foreign key constraints and ACID transaction integrity within SQLite databases.</li>
+                                    <li>Complete the Database Self-Assessment Quiz below with 80%+ mark to claim your Distinction Certificate.</li>
+                                }
+                                else if (Model.Category.Contains("Cyber") || Model.Title.Contains("Security") || Model.Title.Contains("Defense"))
+                                {
+                                    <li class="mb-2">Master asymmetric public/private key encryption and SHA-256 cryptographic hashing algorithms.</li>
+                                    <li class="mb-2">Identify and mitigate critical web security vulnerabilities including SQL Injection and Phishing.</li>
+                                    <li class="mb-2">Configure network firewall rules and enforce secure HTTPS SSL/TLS communication protocols.</li>
+                                    <li>Complete the Security Self-Assessment Quiz below with 80%+ mark to claim your Distinction Certificate.</li>
+                                }
+                                else if (Model.Category.Contains("Cloud") || Model.Title.Contains("DevOps") || Model.Title.Contains("Docker"))
+                                {
+                                    <li class="mb-2">Provision and manage scalable cloud server instances (Amazon EC2) and private cloud virtual networks.</li>
+                                    <li class="mb-2">Package enterprise software applications into lightweight, isolated Docker containers.</li>
+                                    <li class="mb-2">Build automated CI/CD deployment pipelines for continuous software integration and delivery.</li>
+                                    <li>Complete the Cloud Self-Assessment Quiz below with 80%+ mark to claim your Distinction Certificate.</li>
+                                }
+                                else
+                                {
+                                    <li class="mb-2">Understand core principles of Machine Learning (Supervised, Unsupervised, & Neural Networks).</li>
+                                    <li class="mb-2">Implement deep neural network architectures and artificial backpropagation algorithms.</li>
+                                    <li class="mb-2">Process unstructured text data using Natural Language Processing (NLP) tokenization and embeddings.</li>
+                                    <li>Complete the AI Self-Assessment Quiz below with 80%+ mark to claim your Distinction Certificate.</li>
+                                }
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SELF-ASSESSMENT QUIZ (DYNAMICALLY RENDERS ALL 5 ADMIN QUIZ QUESTIONS) -->
+            <div class="glass-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="bi bi-patch-question-fill text-warning me-2"></i>Course Self-Assessment Quiz (5 Questions)</h4>
+                    <span class="badge bg-warning text-dark fw-bold fs-6">Pass Mark: 80% (4/5)</span>
+                </div>
+                <p class="small text-muted mb-4">Answer all 5 questions below configured for this course. Score 80% or higher (4 out of 5 marks) to earn your verified diploma certificate!</p>
+
+                <form id="interactiveQuizForm" onsubmit="calculateQuizMarks(event)">
+                    <!-- Question 1 -->
+                    <div class="p-3 mb-3 rounded glass-card">
+                        <p class="fw-bold mb-2">1. @Model.QuizQuestion1</p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q1" value="A" id="q1a" required>
+                            <label class="form-check-label" for="q1a">A) @Model.QuizOption1A</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q1" value="B" id="q1b">
+                            <label class="form-check-label" for="q1b">B) @Model.QuizOption1B</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q1" value="C" id="q1c">
+                            <label class="form-check-label" for="q1c">C) @Model.QuizOption1C</label>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="p-3 mb-3 rounded glass-card">
+                        <p class="fw-bold mb-2">2. @Model.QuizQuestion2</p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q2" value="A" id="q2a" required>
+                            <label class="form-check-label" for="q2a">A) @Model.QuizOption2A</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q2" value="B" id="q2b">
+                            <label class="form-check-label" for="q2b">B) @Model.QuizOption2B</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q2" value="C" id="q2c">
+                            <label class="form-check-label" for="q2c">C) @Model.QuizOption2C</label>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="p-3 mb-3 rounded glass-card">
+                        <p class="fw-bold mb-2">3. @Model.QuizQuestion3</p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q3" value="A" id="q3a" required>
+                            <label class="form-check-label" for="q3a">A) @Model.QuizOption3A</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q3" value="B" id="q3b">
+                            <label class="form-check-label" for="q3b">B) @Model.QuizOption3B</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q3" value="C" id="q3c">
+                            <label class="form-check-label" for="q3c">C) @Model.QuizOption3C</label>
+                        </div>
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="p-3 mb-3 rounded glass-card">
+                        <p class="fw-bold mb-2">4. @Model.QuizQuestion4</p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q4" value="A" id="q4a" required>
+                            <label class="form-check-label" for="q4a">A) @Model.QuizOption4A</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q4" value="B" id="q4b">
+                            <label class="form-check-label" for="q4b">B) @Model.QuizOption4B</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q4" value="C" id="q4c">
+                            <label class="form-check-label" for="q4c">C) @Model.QuizOption4C</label>
+                        </div>
+                    </div>
+
+                    <!-- Question 5 -->
+                    <div class="p-3 mb-4 rounded glass-card">
+                        <p class="fw-bold mb-2">5. @Model.QuizQuestion5</p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q5" value="A" id="q5a" required>
+                            <label class="form-check-label" for="q5a">A) @Model.QuizOption5A</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q5" value="B" id="q5b">
+                            <label class="form-check-label" for="q5b">B) @Model.QuizOption5B</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="q5" value="C" id="q5c">
+                            <label class="form-check-label" for="q5c">C) @Model.QuizOption5C</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 py-3 fw-bold text-dark shadow mb-3" style="font-size: 1.1rem;">
+                        <i class="bi bi-calculator me-1"></i> Calculate Quiz Score
+                    </button>
+                </form>
+
+                <!-- QUIZ MARKS RESULT CARD & HIGHLY VISIBLE SAVE BUTTON -->
+                <div id="quizResultCard" class="p-4 rounded d-none" style="background: var(--bg-card); border: 3px solid #10b981; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);">
+                    <div class="text-center mb-3">
+                        <h4 class="fw-bold mb-1" id="quizScoreHeader">Total Marks: 5 / 5</h4>
+                        <div class="display-5 fw-bold my-2" id="quizPercentText" style="color: #10b981;">100%</div>
+                        <p class="lead mb-2" id="quizStatusText">Status: PASSED (Distinction)</p>
+                    </div>
+
+                    <!-- HIGHLY VISIBLE SAVE WARNING CALLOUT -->
+                    <div class="p-3 mb-3 rounded d-flex align-items-center" style="background: rgba(245, 158, 11, 0.15); border: 2px solid #f59e0b;">
+                        <i class="bi bi-exclamation-triangle-fill text-warning fs-3 me-3"></i>
+                        <div class="small">
+                            <strong class="text-warning d-block fs-6 mb-1">⚠️ REQUIRED ACTION: SAVE YOUR GRADE BELOW</strong>
+                            <span>Click the big green button below to permanently record your score in the database profile and unlock your certificate!</span>
+                        </div>
+                    </div>
+
+                    <!-- PROMINENT HIGH-CONTRAST GREEN SAVE BUTTON -->
+                    <form asp-controller="Courses" asp-action="SubmitQuiz" method="post" class="mb-3">
+                        <input type="hidden" name="courseId" value="@Model.Id" />
+                        <input type="hidden" id="hiddenScore" name="score" value="5" />
+                        <input type="hidden" name="totalQuestions" value="5" />
+                        <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-bold text-white shadow-lg rounded-pill" style="background: #10b981 !important; border: 2px solid #059669 !important; font-size: 1.15rem;">
+                            <i class="bi bi-floppy-fill me-2 fs-5"></i> 💾 SAVE GRADE TO DATABASE PROFILE NOW
+                        </button>
+                    </form>
+
+                    <div id="certificateUnlockBtnContainer">
+                        <a asp-controller="Dashboard" asp-action="Certificate" asp-route-courseId="@Model.Id" target="_blank" class="btn btn-warning w-100 py-2 fw-bold text-dark shadow">
+                            <i class="bi bi-award-fill me-1"></i> View & Print Verified PDF Certificate Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ONLINE STUDENT DISCUSSION FORUM -->
+            <div class="glass-card p-4">
+                <h4 class="fw-bold mb-2"><i class="bi bi-chat-left-text-fill text-info me-2"></i>Online Student Communication Forum</h4>
+                <p class="small text-muted mb-4">Connect and communicate online with fellow students and instructors enrolled in this course.</p>
+
+                @if (Context.Session.GetString("UserName") != null)
+                {
+                    <form asp-controller="Courses" asp-action="PostDiscussion" method="post" class="mb-4">
+                        <input type="hidden" name="courseId" value="@Model.Id" />
+                        <div class="mb-2">
+                            <textarea name="message" class="form-control form-control-custom" rows="3" placeholder="Post a question or comment for students & teachers..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gradient btn-sm px-4 fw-bold">
+                            <i class="bi bi-send-fill me-1"></i> Post Discussion Message
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning py-2 small mb-4">
+                        <i class="bi bi-lock-fill me-1"></i> Please <a asp-controller="Account" asp-action="Login" class="alert-link">Login</a> to join the online discussion forum.
+                    </div>
+                }
+
+                <div class="d-flex flex-column gap-3">
+                    @if (discussions.Count == 0)
+                    {
+                        <p class="text-muted small italic">No discussion messages yet. Be the first student to post!</p>
+                    }
+                    else
+                    {
+                        foreach (var comment in discussions)
+                        {
+                            <div class="comment-box">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-info"><i class="bi bi-person-circle me-1"></i>@comment.UserName</span>
+                                    <span class="small text-muted">@comment.PostedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                                </div>
+                                <p class="mb-0 small">@comment.Message</p>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions & Virtual Lab Access -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 sticky-top" style="top: 90px;">
+                <h4 class="fw-bold mb-3">Resource Navigation</h4>
+                
+                @if (isAdmin)
+                {
+                    <div class="alert alert-danger py-2 small mb-3">
+                        <i class="bi bi-shield-lock-fill me-1"></i> Admin Management Controls
+                    </div>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-warning text-dark w-100 py-3 fw-bold shadow mb-3">
+                        <i class="bi bi-gear-fill me-2"></i> Manage Course (Admin CRUD Panel)
+                    </a>
+                }
+                else if (isEnrolled)
+                {
+                    var isQuizPassed = ViewBag.IsQuizPassed ?? false;
+                    <div class="alert alert-success py-2 small mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> You are enrolled in this class!
+                    </div>
+
+                    @if (isQuizPassed)
+                    {
+                        <a asp-controller="Dashboard" asp-action="Certificate" asp-route-courseId="@Model.Id" target="_blank" class="btn btn-warning text-dark w-100 py-3 fw-bold shadow mb-3">
+                            <i class="bi bi-award-fill me-2"></i> 🏆 Download Certificate (Unlocked 80%+)
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-outline-secondary w-100 py-3 text-muted mb-3" disabled title="Score at least 80% on the quiz to unlock your certificate">
+                            <i class="bi bi-lock-fill me-2"></i> 🔒 Certificate Locked (Score 80%+ Needed)
+                        </button>
+                    }
+
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-accent w-100 py-2 fw-bold shadow mb-3">
+                        <i class="bi bi-speedometer2 me-2"></i> Go to Student Dashboard
+                    </a>
+                }
+                else
+                {
+                    <form asp-controller="Courses" asp-action="Enroll" method="post">
+                        <input type="hidden" name="courseId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-gradient w-100 py-3 fw-bold shadow mb-3">
+                            <i class="bi bi-journal-plus me-2"></i> Join Class & Access Resources
+                        </button>
+                    </form>
+                }
+
+                <a asp-controller="Courses" asp-action="Lab" asp-route-id="@Model.Id" class="btn btn-outline-info w-100 py-3 fw-bold shadow mb-3">
+                    <i class="bi bi-cpu-fill me-2"></i> Launch Virtual Lab Environment
+                </a>
+
+                <div class="small text-muted border-top border-secondary border-opacity-25 pt-3">
+                    <p class="mb-1"><i class="bi bi-award-fill text-warning me-2"></i>Certificate: Score 80%+ on Quiz</p>
+                    <p class="mb-1"><i class="bi bi-chat-dots-fill text-info me-2"></i>Online Discussion Forum</p>
+                    <p class="mb-1"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Downloadable PDF Notes & Code</p>
+                    <p class="mb-0"><i class="bi bi-cpu-fill text-success me-2"></i>Interactive Virtual Labs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const answers = {
+            q1: '@Model.QuizCorrect1',
+            q2: '@Model.QuizCorrect2',
+            q3: '@Model.QuizCorrect3',
+            q4: '@Model.QuizCorrect4',
+            q5: '@Model.QuizCorrect5'
+        };
+
+        function calculateQuizMarks(event) {
+            event.preventDefault();
+
+            let score = 0;
+            const total = 5;
+
+            for (let i = 1; i <= total; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected && selected.value === answers[`q${i}`]) {
+                    score++;
+                }
+            }
+
+            const percent = (score / total) * 100;
+            
+            document.getElementById('quizScoreHeader').textContent = `Total Marks Obtained: ${score} / ${total}`;
+            document.getElementById('quizPercentText').textContent = `${percent}%`;
+            document.getElementById('hiddenScore').value = score;
+
+            const statusElem = document.getElementById('quizStatusText');
+            const unlockContainer = document.getElementById('certificateUnlockBtnContainer');
+
+            if (percent >= 80) {
+                statusElem.textContent = `Status: PASSED (Distinction Grade A - Certificate Unlocked)`;
+                statusElem.className = 'lead mb-3 text-success fw-bold';
+                unlockContainer.innerHTML = `
+                    <a href="/Dashboard/Certificate?courseId=@Model.Id" target="_blank" class="btn btn-warning w-100 py-2 fw-bold text-dark shadow">
+                        <i class="bi bi-award-fill me-1"></i> View & Print Verified PDF Certificate Now
+                    </a>`;
+            } else {
+                statusElem.textContent = `Status: FAILED (Score is ${percent}%. Minimum 80% mark required for Certificate)`;
+                statusElem.className = 'lead mb-3 text-danger fw-bold';
+                unlockContainer.innerHTML = `
+                    <div class="alert alert-warning text-center small mb-0 fw-bold">
+                        <i class="bi bi-lock-fill me-1"></i> Certificate Locked: Retake quiz to score at least 80% (4/5 marks).
+                    </div>`;
+            }
+
+            document.getElementById('quizResultCard').classList.remove('d-none');
+            document.getElementById('quizResultCard').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+}

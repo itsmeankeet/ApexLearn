@@ -1,0 +1,33 @@
+{
+  "Files": [
+    {
+      "Id": "D:\\anil's_project\\ApexLearn\\wwwroot\\css\\style.css",
+      "PackagePath": "staticwebassets\\css\\style.css"
+    },
+    {
+      "Id": "D:\\anil's_project\\ApexLearn\\wwwroot\\js\\main.js",
+      "PackagePath": "staticwebassets\\js\\main.js"
+    },
+    {
+      "Id": "D:\\anil's_project\\ApexLearn\\wwwroot\\js\\validation.js",
+      "PackagePath": "staticwebassets\\js\\validation.js"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.ApexLearn.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.ApexLearn.props",
+      "PackagePath": "build\\ApexLearn.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.ApexLearn.props",
+      "PackagePath": "buildMultiTargeting\\ApexLearn.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.ApexLearn.props",
+      "PackagePath": "buildTransitive\\ApexLearn.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

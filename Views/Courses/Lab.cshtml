@@ -1,0 +1,236 @@
+@model ApexLearn.Models.Course
+@{
+    ViewData["Title"] = Model.Title + " - Interactive Virtual Lab";
+    var cat = Model.Category;
+    var isBuiltInLab = cat == "Web Development" || cat == "UI/UX Design" || cat == "Database" || cat == "Cyber Security";
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb & Header -->
+    <div class="glass-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1">
+                        <li class="breadcrumb-item"><a asp-controller="Courses" asp-action="Index" class="text-indigo-400 text-decoration-none">Catalog</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="text-indigo-400 text-decoration-none">@Model.Title</a></li>
+                        <li class="breadcrumb-item active text-white">Virtual Lab Simulator</li>
+                    </ol>
+                </nav>
+                <h3 class="fw-bold text-white mb-0">
+                    <i class="bi bi-cpu-fill text-emerald me-2" style="color:#10b981;"></i>Virtual Lab: @Model.Title
+                </h3>
+            </div>
+            <div>
+                @if (isBuiltInLab)
+                {
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success px-3 py-2">
+                        <i class="bi bi-check-circle-fill me-1"></i> Interactive Simulator Online
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning px-3 py-2">
+                        <i class="bi bi-clock-history me-1"></i> Module Provisioning / Future Release
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- LAB CONTENT BASED ON CATEGORY -->
+    @if (isBuiltInLab)
+    {
+        if (cat == "Web Development")
+        {
+            <div class="glass-card p-4">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-code-square me-2 text-info"></i>Live HTML5 / CSS3 / JavaScript Code Sandbox</h5>
+                <p class="small text-muted mb-3">Type your code below to see real-time rendered results in the live output preview iframe.</p>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <label class="form-label text-white small fw-bold">Source Code Editor (HTML & CSS)</label>
+                        <textarea id="htmlCodeInput" class="form-control font-monospace form-control-custom" rows="14" style="background:#090d16; color:#34d399; border: 1px solid #10b981;" oninput="updateLivePreview()"><!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { background: #0f172a; color: #10b981; font-family: sans-serif; padding: 20px; }
+    .card { background: #1e293b; padding: 20px; border-radius: 10px; border: 1px solid #10b981; }
+    h2 { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Welcome to ApexLearn Web Dev Lab</h2>
+    <p>This is a live rendered preview of your HTML5 code!</p>
+    <button onclick="alert('Lab Simulator Interactive Event Triggered!')">Click Test Button</button>
+  </div>
+</body>
+</html></textarea>
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label text-white small fw-bold">Live Output Preview Iframe</label>
+                        <iframe id="livePreviewFrame" class="w-100 rounded border border-secondary" style="height: 350px; background: white;"></iframe>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (cat == "UI/UX Design")
+        {
+            <div class="glass-card p-4">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-palette me-2 text-warning"></i>Glassmorphic UI Component Adjuster & CSS Inspector</h5>
+                <p class="small text-muted mb-4">Adjust visual parameters to test glassmorphism blur and border-radius rendering.</p>
+
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-5">
+                        <div class="mb-3">
+                            <label class="form-label text-white small">Backdrop Blur (<span id="blurVal">12</span>px)</label>
+                            <input type="range" class="form-range" id="blurRange" min="0" max="30" value="12" oninput="updateGlassUi()">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white small">Border Radius (<span id="radiusVal">16</span>px)</label>
+                            <input type="range" class="form-range" id="radiusRange" min="0" max="40" value="16" oninput="updateGlassUi()">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white small">Background Opacity (<span id="opacityVal">0.25</span>)</label>
+                            <input type="range" class="form-range" id="opacityRange" min="0.05" max="0.9" step="0.05" value="0.25" oninput="updateGlassUi()">
+                        </div>
+                    </div>
+                    <div class="col-lg-7 text-center">
+                        <div id="glassPreviewCard" class="p-5 mx-auto rounded shadow-lg text-white" style="max-width: 380px; background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                            <i class="bi bi-layers-half display-4 mb-2 d-block text-warning"></i>
+                            <h4 class="fw-bold">Interactive UI Component</h4>
+                            <p class="small text-white-50">Real-time dynamic CSS layout calculation.</p>
+                            <button class="btn btn-sm btn-gradient px-4">Sample UI Action</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (cat == "Database")
+        {
+            <div class="glass-card p-4">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-database me-2 text-info"></i>SQL Query Sandbox & Console Simulator</h5>
+                <p class="small text-muted mb-3">Execute sample SQL CRUD queries against our virtual database schema.</p>
+
+                <div class="mb-3">
+                    <label class="form-label text-white small fw-bold">SQL Query Console</label>
+                    <textarea id="sqlQueryText" class="form-control font-monospace form-control-custom" rows="3" style="background:#090d16; color:#38bdf8;">SELECT Id, Title, Category, Instructor FROM Courses WHERE Category = 'Database';</textarea>
+                </div>
+                <button onclick="runSqlSim()" class="btn btn-info btn-sm px-4 fw-bold mb-4"><i class="bi bi-terminal me-1"></i> Execute SQL Command</button>
+
+                <div id="sqlResultBox" class="p-3 rounded font-monospace small" style="background:#090d16; border:1px solid #334155; color:#34d399;">
+                    [SQL Console Output]: Executed 1 statement. 1 row returned.
+                </div>
+            </div>
+        }
+        else if (cat == "Cyber Security")
+        {
+            <div class="glass-card p-4">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-shield-lock me-2 text-danger"></i>XSS Input Sanitization & Hash Simulator</h5>
+                <p class="small text-muted mb-3">Test input sanitization to prevent Cross-Site Scripting (XSS) attacks.</p>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-bold">Raw User Input (Try entering &lt;script&gt;alert('xss')&lt;/script&gt;)</label>
+                        <input type="text" id="rawInputText" class="form-control form-control-custom" value="<script>alert('xss')</script>" oninput="testSanitize()">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-bold">Sanitized Output (Safe for DB insertion)</label>
+                        <div id="sanitizedBox" class="p-3 rounded font-monospace small" style="background:#090d16; border:1px solid #10b981; color:#34d399;">
+                            &amp;lt;script&amp;gt;alert('xss')&amp;lt;/script&amp;gt;
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <!-- VIRTUAL LAB ENVIRONMENT PROVISIONING STATUS FOR CUSTOM / NEW COURSES -->
+        <div class="glass-card p-4 border-warning border-opacity-25">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-warning text-dark fw-bold px-3 py-1">Virtual Lab Status</span>
+                        <span class="badge bg-secondary text-white">Category: @Model.Category</span>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">Virtual Lab Simulator - Module Under Provisioning</h4>
+                    <p class="text-muted mb-3">
+                        The interactive virtual lab environment for <strong>@Model.Title</strong> @(Model.Title.Equals(Model.Category, StringComparison.OrdinalIgnoreCase) ? "" : $"({Model.Category})") is currently being provisioned by our cloud sandbox team for a future platform release.
+                    </p>
+                    <div class="alert alert-dark border-secondary p-3 mb-4">
+                        <i class="bi bi-info-circle-fill text-info me-2"></i>
+                        <span class="small text-white">In the meantime, you can access full video lectures, PDF notes, downloadable source code packages, and complete the 5-Question Self-Assessment Quiz directly on the Course Resource details page.</span>
+                    </div>
+                    <button class="btn btn-warning fw-bold text-dark px-4 py-2" onclick="requestLabAccess()">
+                        <i class="bi bi-bell-fill me-1"></i> Request Early Access / Log Lab Priority
+                    </button>
+                    <div id="accessNotification" class="alert alert-success mt-3 py-2 small d-none">
+                        <i class="bi bi-check-circle-fill me-1"></i> Thank you! Your request for <strong>@Model.Title</strong> Virtual Lab early access has been recorded.
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <!-- SIMULATED CLOUD CONTAINER TERMINAL PREVIEW -->
+                    <div class="p-3 rounded" style="background:#090d16; border: 1px solid #334155; font-family: monospace; font-size: 0.85rem;">
+                        <div class="d-flex justify-content-between align-items-center mb-2 border-bottom border-secondary border-opacity-25 pb-2 text-muted">
+                            <span><i class="bi bi-terminal-fill me-1 text-emerald" style="color:#10b981;"></i> Cloud Container Sandbox</span>
+                            <span class="badge bg-secondary" style="font-size: 0.65rem;">v2.4-PROVISIONING</span>
+                        </div>
+                        <div class="text-slate-300 mb-1" style="color: #cbd5e1;">$ initializing container for "@Model.Title"...</div>
+                        <div class="text-info mb-1">[INFO] Loading sandbox kernel image: @Model.Category-env</div>
+                        <div class="text-warning mb-1">[NOTICE] Custom environment scripts queued for deployment.</div>
+                        <div style="color: #10b981;">[SUCCESS] Learning materials, PDFs & Quizzes active.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateLivePreview() {
+            const code = document.getElementById('htmlCodeInput').value;
+            const frame = document.getElementById('livePreviewFrame');
+            frame.srcdoc = code;
+        }
+
+        if (document.getElementById('htmlCodeInput')) {
+            updateLivePreview();
+        }
+
+        function updateGlassUi() {
+            const blur = document.getElementById('blurRange').value;
+            const radius = document.getElementById('radiusRange').value;
+            const opacity = document.getElementById('opacityRange').value;
+
+            document.getElementById('blurVal').textContent = blur;
+            document.getElementById('radiusVal').textContent = radius;
+            document.getElementById('opacityVal').textContent = opacity;
+
+            const card = document.getElementById('glassPreviewCard');
+            card.style.backdropFilter = `blur(${blur}px)`;
+            card.style.borderRadius = `${radius}px`;
+            card.style.background = `rgba(255, 255, 255, ${opacity})`;
+        }
+
+        function runSqlSim() {
+            const query = document.getElementById('sqlQueryText').value;
+            document.getElementById('sqlResultBox').innerHTML = `[SQL Executed]: <span class="text-info">${query}</span><br>[Status]: Success. 4 rows returned from table Courses.`;
+        }
+
+        function testSanitize() {
+            const val = document.getElementById('rawInputText').value;
+            const sanitized = val.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            document.getElementById('sanitizedBox').innerHTML = sanitized;
+        }
+
+        function requestLabAccess() {
+            const notification = document.getElementById('accessNotification');
+            if (notification) {
+                notification.classList.remove('d-none');
+            }
+        }
+    </script>
+}

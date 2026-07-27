@@ -1,0 +1,277 @@
+@{
+    Layout = null; // Standalone printable certificate document
+    var course = ViewBag.Course as ApexLearn.Models.Course;
+    var studentName = ViewBag.StudentName as string ?? "Student";
+    var completionDate = ((DateTime)(ViewBag.CompletionDate ?? DateTime.Now)).ToString("MMMM dd, yyyy");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verified Certificate - @studentName - @course?.Title</title>
+
+    <!-- Google Fonts: Great Vibes (Cursive Signature), Cinzel, & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        @@page {
+            size: landscape;
+            margin: 0;
+        }
+
+        body {
+            background-color: #0F172A;
+            color: #1E293B;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Top Action Bar Styling (Fixed Screenshot 1) */
+        .no-print-bar {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            border-radius: 30px;
+            padding: 10px 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .btn-print-pdf {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8) !important;
+            border: none !important;
+            color: #FFFFFF !important;
+            font-weight: 600;
+            padding: 9px 24px;
+            border-radius: 30px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-print-pdf:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.6);
+        }
+
+        .btn-close-doc {
+            background: rgba(239, 68, 68, 0.12) !important;
+            border: 1px solid rgba(239, 68, 68, 0.4) !important;
+            color: #FCA5A5 !important;
+            font-weight: 600;
+            padding: 9px 22px;
+            border-radius: 30px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-close-doc:hover {
+            background: #EF4444 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* CERTIFICATE FRAME STYLING (FIXED SINGLE PAGE FIT - SCREENSHOT 2) */
+        .cert-outer-wrapper {
+            background: #FFFDF9;
+            background-image: radial-gradient(#F3E8C6 1px, transparent 0);
+            background-size: 24px 24px;
+            border: 10px solid #B45309;
+            border-image: linear-gradient(135deg, #D4AF37, #F59E0B, #92400E, #D4AF37) 1;
+            padding: 16px;
+            max-width: 1020px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.85);
+            border-radius: 10px;
+            page-break-inside: avoid;
+        }
+
+        .cert-inner-border {
+            border: 2px double #B45309;
+            padding: 25px 35px;
+            text-align: center;
+            position: relative;
+            background: #FFFFFF;
+            box-shadow: inset 0 0 30px rgba(212, 175, 55, 0.12);
+        }
+
+        .cert-header-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #78350F;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .cert-academy-tag {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #D97706;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .cert-recipient-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.4rem;
+            color: #1E3A8A;
+            margin: 8px 0;
+            line-height: 1.1;
+        }
+
+        .cert-course-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin: 10px 0 15px 0;
+        }
+
+        .cert-gold-crest {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FBBF24, #D4AF37, #B45309);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px auto;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+            border: 3px solid #FEF3C7;
+        }
+
+        .signature-font {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #1E3A8A;
+            margin-bottom: -8px;
+            display: block;
+        }
+
+        .signature-line {
+            border-top: 2px solid #78350F;
+            width: 200px;
+            display: inline-block;
+            padding-top: 4px;
+        }
+
+        /* PRINT OVERRIDES (SINGLE PAGE A4 LANDSCAPE FIT) */
+        @@media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .no-print, .no-print-bar {
+                display: none !important;
+            }
+
+            .cert-outer-wrapper {
+                box-shadow: none !important;
+                border-width: 8px !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 10px !important;
+            }
+
+            .cert-inner-border {
+                padding: 20px 30px !important;
+            }
+
+            .cert-header-title {
+                font-size: 2.2rem !important;
+            }
+
+            .cert-recipient-name {
+                font-size: 3rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sleek Top Action Bar (Fixed Screenshot 1) -->
+    <div class="no-print-bar mb-4 no-print d-flex align-items-center gap-3">
+        <button onclick="window.print()" class="btn btn-print-pdf text-white d-flex align-items-center gap-2">
+            <i class="bi bi-printer-fill fs-5"></i>
+            <span>Print / Save Official PDF Certificate</span>
+        </button>
+        <a href="javascript:window.close()" class="btn btn-close-doc text-decoration-none d-flex align-items-center gap-1">
+            <i class="bi bi-x-circle-fill"></i>
+            <span>Close Document</span>
+        </a>
+    </div>
+
+    <!-- SINGLE PAGE LANDSCAPE DIPLOMA CERTIFICATE (FIXED SCREENSHOT 2) -->
+    <div class="cert-outer-wrapper mx-auto">
+        <div class="cert-inner-border">
+            
+            <!-- Gold APU Crest Emblem -->
+            <div class="cert-gold-crest">
+                <i class="bi bi-patch-check-fill text-white display-6"></i>
+            </div>
+
+            <div class="cert-academy-tag">ApexLearn Digital Academy</div>
+            <h1 class="cert-header-title">Certificate of Completion</h1>
+            
+            <p class="text-muted fw-semibold mt-2 mb-0" style="font-size: 0.95rem;">THIS OFFICIAL CERTIFICATE IS PROUDLY PRESENTED TO</p>
+            
+            <!-- Recipient Name -->
+            <div class="cert-recipient-name">@studentName</div>
+            
+            <p class="text-muted fw-semibold mb-1 small">for successfully demonstrating distinction-level mastery & completing the digital curriculum for</p>
+            
+            <!-- Course Title -->
+            <h2 class="cert-course-title">@course?.Title</h2>
+            
+            <div class="d-inline-block px-3 py-1 rounded-pill bg-warning bg-opacity-25 border border-warning text-dark fw-bold mb-3" style="font-size: 0.85rem;">
+                <i class="bi bi-star-fill text-warning me-1"></i> VERIFIED DISTINCTION GRADE: @(ViewBag.QuizScore ?? 100)% (PASSED)
+            </div>
+
+            <!-- SIGNATURES & VERIFICATION SECTION -->
+            <div class="row align-items-end mt-3 pt-3 border-top border-warning border-opacity-50">
+                <!-- Signature 1: Course Instructor -->
+                <div class="col-4 text-center">
+                    <span class="signature-font">@(course?.Instructor ?? "Dr. Sarah Connor")</span>
+                    <div class="signature-line">
+                        <span class="fw-bold text-dark small d-block">@(course?.Instructor ?? "Dr. Sarah Connor")</span>
+                        <span class="text-muted small" style="font-size:0.75rem;">Lead Course Instructor</span>
+                    </div>
+                </div>
+
+                <!-- Center Verification Badge -->
+                <div class="col-4 text-center">
+                    <div class="small text-muted font-monospace" style="font-size:0.75rem;">VERIFICATION ID</div>
+                    <div class="fw-bold text-dark font-monospace small bg-light px-2 py-1 rounded border border-warning d-inline-block mb-1" style="font-size:0.8rem;">
+                        APX-@course?.Id-@DateTime.Now.ToString("yyyyMMdd")
+                    </div>
+                    <div class="small text-muted" style="font-size:0.75rem;">Issued: <strong>@completionDate</strong></div>
+                </div>
+
+                <!-- Signature 2: Academic Dean -->
+                <div class="col-4 text-center">
+                    <span class="signature-font">Prof. Alex Mercer</span>
+                    <div class="signature-line">
+                        <span class="fw-bold text-dark small d-block">Prof. Alex Mercer</span>
+                        <span class="text-muted small" style="font-size:0.75rem;">Dean of Digital Education</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
